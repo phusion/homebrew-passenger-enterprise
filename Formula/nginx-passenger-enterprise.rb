@@ -127,16 +127,8 @@ class NginxPassengerEnterprise < Formula
     end
   end
 
-  def passenger_caveats
-    <<~EOS
-      To activate Phusion Passenger, add this to #{etc}/nginx/nginx.conf, inside the 'http' context:
-        passenger_root #{formula_opt_libexec("passenger-enterprise")}/src/ruby_supportlib/phusion_passenger/locations.ini;
-        passenger_ruby /usr/bin/ruby;
-    EOS
-  end
-
   def caveats
-    s = <<~EOS
+    <<~EOS
       ****NOTICE****
       This formula is deprecated, please use the plain nginx formula and load
       the dynamic module provided in the passenger-enterprise formula.
@@ -147,9 +139,11 @@ class NginxPassengerEnterprise < Formula
       nginx can run without sudo.
 
       nginx will load all files in #{etc}/nginx/servers/.
+
+      To activate Phusion Passenger, add this to #{etc}/nginx/nginx.conf, inside the 'http' context:
+        passenger_root #{formula_opt_libexec("passenger-enterprise")}/src/ruby_supportlib/phusion_passenger/locations.ini;
+        passenger_ruby /usr/bin/ruby;
     EOS
-    s << "\n" << passenger_caveats
-    s
   end
 
   service do
