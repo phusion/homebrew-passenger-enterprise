@@ -1,26 +1,41 @@
+# Supplies the Passenger Enterprise download token as HTTP basic auth credentials.
+# The token is looked up only when curl actually runs, so loading the formula
+# (e.g. during `brew tap`, `brew info` or `brew readall`) does not require it.
+class PassengerEnterpriseDownloadStrategy < CurlDownloadStrategy
+  def self.token
+    @token ||= begin
+      filepath = File.expand_path("~/.passenger-enterprise-download-token")
+      token = if File.exist?(filepath)
+        File.read(filepath)
+      else
+        ENV["HOMEBREW_PASSENGER_ENTERPRISE_TOKEN"]
+      end
+      while token.nil? || token.strip.empty?
+        puts "Passenger Enterprise download token:"
+        token = $stdin.gets
+        abort "Unable to query for the download token" if token.nil?
+      end
+      token.strip
+    end
+  end
+
+  # Called for every curl invocation (header probe and actual download). Setting
+  # `:user` here lets the parent keep its rule of only sending credentials to the
+  # formula URL's origin, not to redirect targets.
+  def _curl_args(request_url = url)
+    meta[:user] ||= "download:#{self.class.token}"
+    super
+  end
+end
+
 class PassengerEnterprise < Formula
   version "6.2.2"
   sha256 "5b46a048b5796c0d8f3bbb79a8e6f61afeae82a1f0108c6bdb7cecd66d2566d5"
 
-  def self.token
-    filepath = File.expand_path("~/.passenger-enterprise-download-token")
-    if File.exist?(filepath)
-      token = File.read(filepath)
-    else
-      token = ENV["HOMEBREW_PASSENGER_ENTERPRISE_TOKEN"]
-    end
-    while token.nil? || token.empty?
-      puts "Passenger Enterprise download token:"
-      token = $stdin.gets
-      abort "Unable to query for the download token" if token.nil?
-      ENV["HOMEBREW_PASSENGER_ENTERPRISE_TOKEN"] = token
-    end
-    token.chomp
-  end
-
   desc "Server for Ruby, Python, and Node.js apps via Apache/NGINX"
   homepage "https://www.phusionpassenger.com/"
-  url "https://www.phusionpassenger.com/orders/download?dir=#{version}&file=passenger-enterprise-server-#{version}.tar.gz", user: "download:#{PassengerEnterprise.token}"
+  url "https://www.phusionpassenger.com/orders/download?dir=#{version}&file=passenger-enterprise-server-#{version}.tar.gz",
+    using: PassengerEnterpriseDownloadStrategy
   license "https://www.phusionpassenger.com/customers/account/read_latest_eula"
 
   revision Formula["passenger"].revision if Formula["passenger"].version >= version
