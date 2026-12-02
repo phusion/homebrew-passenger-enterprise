@@ -34,8 +34,7 @@ class PassengerEnterprise < Formula
 
   desc "Server for Ruby, Python, and Node.js apps via Apache/NGINX"
   homepage "https://www.phusionpassenger.com/"
-  url "https://www.phusionpassenger.com/orders/download?dir=#{version}&file=passenger-enterprise-server-#{version}.tar.gz",
-    using: PassengerEnterpriseDownloadStrategy
+  url "https://www.phusionpassenger.com/orders/download?dir=#{version}&file=passenger-enterprise-server-#{version}.tar.gz", using: PassengerEnterpriseDownloadStrategy
   license "https://www.phusionpassenger.com/customers/account/read_latest_eula"
 
   revision Formula["passenger"].revision if Formula["passenger"].version >= version
