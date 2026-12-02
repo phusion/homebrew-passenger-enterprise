@@ -59,8 +59,6 @@ class PassengerEnterprise < Formula
     because: "passenger and passenger-enterprise install the same binaries"
   allow_network_access! [ :build, :test ]
 
-  def openssl = deps.map(&:name).find { |d| d.match?(/^openssl(@\d+(\.\d+)*)?$/) }
-
   def install
     if OS.mac? && MacOS::CLT.installed?
       ENV["SDKROOT"] = MacOS::CLT.sdk_path(MacOS.version)
@@ -69,8 +67,9 @@ class PassengerEnterprise < Formula
     end
 
     inreplace "src/ruby_supportlib/phusion_passenger/platform_info/openssl.rb" do |s|
-      s.gsub! "-I/usr/local/opt/openssl/include", "-I#{formula_opt_include(openssl)}"
-      s.gsub! "-L/usr/local/opt/openssl/lib", "-L#{formula_opt_lib(openssl)}"
+      openssl = dep("openssl")
+      s.gsub! "-I/usr/local/opt/openssl/include", "-I#{openssl.opt_include}"
+      s.gsub! "-L/usr/local/opt/openssl/lib", "-L#{openssl.opt_lib}"
     end
 
     system "rake", "apache2" if build.with? "apache2-module"
